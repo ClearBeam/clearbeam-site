@@ -32,6 +32,28 @@ const OPEN_HOURS: Record<number, [number, number] | undefined> = {
   6: [8, 17],
 };
 
+/**
+ * Dates the shop is closed all day — no slots are offered and no booking is
+ * accepted. Temporary: Seattle trip, Sat Dec 12 – Sun Dec 20, 2026.
+ * Remove these dates once the trip is over.
+ */
+const CLOSED_DATES = new Set([
+  "2026-12-12",
+  "2026-12-13",
+  "2026-12-14",
+  "2026-12-15",
+  "2026-12-16",
+  "2026-12-17",
+  "2026-12-18",
+  "2026-12-19",
+  "2026-12-20",
+]);
+
+/** True when the shop is closed all day (time away, holidays). */
+export function isClosedDate(date: string): boolean {
+  return CLOSED_DATES.has(date);
+}
+
 /** Slot start hours for a weekday, earliest first. Empty when closed. */
 export function slotHoursForWeekday(weekday: number): number[] {
   const open = OPEN_HOURS[weekday];
@@ -146,6 +168,7 @@ export function meetsLeadTime(date: string, hour: number, now: LocalNow = localN
 /** True when the date/hour pair is a real slot inside the bookable window. */
 export function isBookableSlot(date: string, hour: number, now: LocalNow = localNow()): boolean {
   if (!isValidDateString(date) || !Number.isInteger(hour)) return false;
+  if (isClosedDate(date)) return false;
 
   const { first, last } = bookingWindow(now);
   if (date < first || date > last) return false;
@@ -182,6 +205,7 @@ export function buildAvailability(
 
   for (let offset = 0; offset < BOOKING_WINDOW_DAYS; offset++) {
     const date = addDays(now.date, offset);
+    if (isClosedDate(date)) continue;
     const slots = slotHoursForWeekday(weekdayOf(date))
       .filter((hour) => meetsLeadTime(date, hour, now))
       .filter((hour) => !taken.has(`${date}T${hour}`))
