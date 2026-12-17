@@ -34,7 +34,8 @@ const OPEN_HOURS: Record<number, [number, number] | undefined> = {
 
 /**
  * Dates the shop is closed all day — no slots are offered and no booking is
- * accepted. Temporary: Seattle trip, Sat Dec 12 – Sun Dec 20, 2026.
+ * accepted. Temporary: Seattle trip, Sat Dec 12 – Fri Dec 25, 2026
+ * (extended Dec 17; back taking jobs Sat Dec 26).
  * Remove these dates once the trip is over.
  */
 const CLOSED_DATES = new Set([
@@ -47,6 +48,11 @@ const CLOSED_DATES = new Set([
   "2026-12-18",
   "2026-12-19",
   "2026-12-20",
+  "2026-12-21",
+  "2026-12-22",
+  "2026-12-23",
+  "2026-12-24",
+  "2026-12-25",
 ]);
 
 /** True when the shop is closed all day (time away, holidays). */
